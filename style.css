@@ -683,7 +683,6 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.35); } /* 後ろを暗くする *
     position: fixed;
     top: 0;
     bottom: 0;
-    left: 0;
     z-index: 40;
     width: min(300px, 82vw);
     padding: calc(12px + env(safe-area-inset-top)) 16px 24px;
@@ -691,10 +690,13 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.35); } /* 後ろを暗くする *
     background: var(--bg);
     border-right: 1px solid var(--line);
     box-shadow: 4px 0 16px rgba(0, 0, 0, 0.15);
-    transform: translateX(-105%);
-    transition: transform 0.2s ease;
+    /* 閉じているときは画面の左の外に置き、見えない・押せないようにする。開くと左から出てくる
+       （transform でずらすと、iPhone で押せる場所がずれて操作できなくなることがあるので、位置そのものを動かす） */
+    left: calc(-1 * min(300px, 82vw) - 24px);
+    visibility: hidden;
+    transition: left 0.2s ease, visibility 0s linear 0.2s;
   }
-  .drawer-open .sidebar { transform: translateX(0); }
+  .drawer-open .sidebar { left: 0; visibility: visible; transition: left 0.2s ease, visibility 0s; }
   .drawer-backdrop {
     position: fixed;
     inset: 0;
@@ -717,7 +719,6 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.35); } /* 後ろを暗くする *
     position: fixed;
     top: 0;
     bottom: 0;
-    right: 0;
     z-index: 40;
     width: min(320px, 86vw); /* 左のメニュー（300px）より少しだけ広く */
     padding: calc(12px + env(safe-area-inset-top)) 12px 24px;
@@ -725,10 +726,12 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.35); } /* 後ろを暗くする *
     border-top: none;
     border-left: 1px solid var(--line);
     box-shadow: -4px 0 16px rgba(0, 0, 0, 0.15);
-    transform: translateX(105%);
-    transition: transform 0.2s ease;
+    /* 左のメニューと同じく、閉じているときは画面の右の外に置き、見えない・押せないようにする */
+    right: calc(-1 * min(320px, 86vw) - 24px);
+    visibility: hidden;
+    transition: right 0.2s ease, visibility 0s linear 0.2s;
   }
-  .summary-open .summary { transform: translateX(0); }
+  .summary-open .summary { right: 0; visibility: visible; transition: right 0.2s ease, visibility 0s; }
   .summary-body { grid-template-columns: minmax(0, 1fr); } /* 集計の箱は1列に並べる */
   .drawer-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
   .login-menu { display: block; width: 100%; margin-bottom: 12px; padding: 10px; background: var(--accent); color: #fff; border: none; }
