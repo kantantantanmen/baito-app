@@ -769,7 +769,36 @@ function closeDrawer() {
 }
 document.getElementById("menu-toggle").onclick = openDrawer;
 document.getElementById("menu-close").onclick = closeDrawer;
-document.getElementById("drawer-backdrop").onclick = closeDrawer;
+// 後ろの暗い部分：押したら閉じる。iPhone では「押した」が届かないことがあるので、指が離れたときにも閉じる
+const backdrop = document.getElementById("drawer-backdrop");
+backdrop.onclick = closeDrawer;
+backdrop.addEventListener("pointerup", closeDrawer);
+backdrop.addEventListener("touchend", (e) => {
+  e.preventDefault(); // このあとの「押した」が下の画面に届かないように
+  closeDrawer();
+}, { passive: false });
+// アプリから離れたとき・戻ってきたときは、開いていたメニューを閉じる
+// （ほかのアプリに切り替えて戻ると、暗い部分だけが残って操作できなくなることがあるため）
+document.addEventListener("visibilitychange", closeDrawer);
+window.addEventListener("pageshow", closeDrawer);
+// 左のメニューは左へ、右の収入は右へ指で払っても閉じる
+for (const [id, dir] of [["sidebar", -1], ["summary-panel", 1]]) {
+  const panel = document.getElementById(id);
+  if (!panel) continue;
+  let start = null;
+  panel.addEventListener("touchstart", (e) => {
+    const t = e.touches[0];
+    start = { x: t.clientX, y: t.clientY };
+  }, { passive: true });
+  panel.addEventListener("touchend", (e) => {
+    if (!start) return;
+    const t = e.changedTouches[0];
+    const dx = t.clientX - start.x;
+    const dy = t.clientY - start.y;
+    start = null;
+    if (dx * dir > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) closeDrawer();
+  }, { passive: true });
+}
 
 // ===== スマホの収入（右上の給料袋で右から出てくる引き出し） =====
 document.getElementById("summary-toggle").onclick = () => document.body.classList.add("summary-open");
